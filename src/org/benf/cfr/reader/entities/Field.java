@@ -226,10 +226,14 @@ public class Field implements KnowsRawSize, TypeUsageCollectable {
         }
     }
 
+    public List<AnnotationTableEntry> getDeclarationAnnotations() {
+        return MiscAnnotations.BasicAnnotations(attributes);
+    }
+
     public void dump(Dumper d, String name, ClassFile owner, boolean asRecordField) {
         JavaTypeInstance type = getJavaTypeInstance();
 
-        List<AnnotationTableEntry> declarationAnnotations = MiscAnnotations.BasicAnnotations(attributes);
+        List<AnnotationTableEntry> declarationAnnotations = getDeclarationAnnotations();
         // If field is backing a record component, get annotations for component as well
         if (asRecordField) {
             declarationAnnotations = getRecordComponentAnnotations(owner, declarationAnnotations);

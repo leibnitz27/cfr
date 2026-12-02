@@ -9,6 +9,7 @@ import org.benf.cfr.reader.bytecode.analysis.parse.utils.Pair;
 import org.benf.cfr.reader.bytecode.analysis.types.ClassSignature;
 import org.benf.cfr.reader.bytecode.analysis.types.JavaTypeInstance;
 import org.benf.cfr.reader.entities.*;
+import org.benf.cfr.reader.entities.annotations.AnnotationTableEntry;
 import org.benf.cfr.reader.state.DCCommonState;
 import org.benf.cfr.reader.state.TypeUsageCollector;
 import org.benf.cfr.reader.util.MiscUtils;
@@ -51,6 +52,15 @@ public class ClassFileDumperEnum extends AbstractClassFileDumper {
     private static void dumpEntry(Dumper d, Pair<StaticVariable, AbstractConstructorInvokation> entry, boolean last, JavaTypeInstance classType) {
         StaticVariable staticVariable = entry.getFirst();
         AbstractConstructorInvokation constructorInvokation = entry.getSecond();
+        ClassFileField field = staticVariable.getClassFileField();
+        if (field != null) {
+            List<AnnotationTableEntry> annotations = field.getField().getDeclarationAnnotations();
+            if (annotations != null) {
+                for (AnnotationTableEntry annotation : annotations) {
+                    annotation.dump(d).newln();
+                }
+            }
+        }
         d.fieldName(staticVariable.getFieldName(), classType, false, true, true);
 
         if (constructorInvokation instanceof ConstructorInvokationSimple) {
