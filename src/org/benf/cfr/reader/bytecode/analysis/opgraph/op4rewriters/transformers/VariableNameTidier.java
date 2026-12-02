@@ -15,6 +15,7 @@ import org.benf.cfr.reader.bytecode.analysis.parse.rewriters.ExpressionRewriterF
 import org.benf.cfr.reader.bytecode.analysis.parse.utils.SSAIdentifiers;
 import org.benf.cfr.reader.bytecode.analysis.structured.StructuredScope;
 import org.benf.cfr.reader.bytecode.analysis.structured.StructuredStatement;
+import org.benf.cfr.reader.bytecode.analysis.structured.expression.StructuredStatementExpression;
 import org.benf.cfr.reader.bytecode.analysis.types.InnerClassInfo;
 import org.benf.cfr.reader.bytecode.analysis.types.JavaRefTypeInstance;
 import org.benf.cfr.reader.bytecode.analysis.types.JavaTypeInstance;
@@ -75,6 +76,7 @@ public class VariableNameTidier implements StructuredStatementTransformer {
      */
     public static class NameDiscoverer extends AbstractExpressionRewriter implements StructuredStatementTransformer {
         private final Set<String> usedNames = SetFactory.newSet();
+        private int lambdaDepth;
         private static final Set<String> EMPTY = SetFactory.newSet();
 
         private NameDiscoverer() {
@@ -92,11 +94,8 @@ public class VariableNameTidier implements StructuredStatementTransformer {
         }
 
         public StructuredStatement transform(StructuredStatement in, StructuredScope scope) {
-            /*
-             * Check if this statement has any embedded lambdas, as these can define clashing scopes.
-             * Note that we /WONT/ collect these as definedHere, as they don't ever generate or escape
-             * a scope.
-             */
+            // The lambda body already has names. Reserve its declarations when naming enclosing locals.
+            if (lambdaDepth > 0) addLValues(in.findCreatedHere());
             in.rewriteExpressions(this);
 
             in.transformStructuredChildren(this, scope);
@@ -106,7 +105,17 @@ public class VariableNameTidier implements StructuredStatementTransformer {
         @Override
         public Expression rewriteExpression(Expression expression, SSAIdentifiers ssaIdentifiers, StatementContainer statementContainer, ExpressionRewriterFlags flags) {
             if (expression instanceof LambdaExpression) {
-                addLValues(((LambdaExpression) expression).getArgs());
+                LambdaExpression lambda = (LambdaExpression) expression;
+                addLValues(lambda.getArgs());
+                ++lambdaDepth;
+                rewriteExpression(lambda.getResult(), ssaIdentifiers, statementContainer, flags);
+                --lambdaDepth;
+                return expression;
+            } else if (lambdaDepth > 0 && expression instanceof StructuredStatementExpression) {
+                StructuredStatement content = ((StructuredStatementExpression) expression).getContent();
+                StructuredScope scope = new StructuredScope();
+                scope.add(content);
+                transform(content, scope);
                 return expression;
             } else {
                 return expression.applyExpressionRewriter(this, ssaIdentifiers, statementContainer, flags);
