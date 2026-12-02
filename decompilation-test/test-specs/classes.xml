@@ -38,4 +38,9 @@
         <name>TypeArgTestCharIndex</name>
         <label>8</label>
     </class>
+    <class>
+        <path>precompiled_tests/java_8/org/benf/cfr/tests</path>
+        <name>ConstructorNarrowingLiteral</name>
+        <label>8</label>
+    </class>
 </classes>

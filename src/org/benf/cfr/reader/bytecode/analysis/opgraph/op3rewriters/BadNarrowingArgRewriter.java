@@ -3,6 +3,7 @@ package org.benf.cfr.reader.bytecode.analysis.opgraph.op3rewriters;
 import org.benf.cfr.reader.bytecode.analysis.loc.BytecodeLoc;
 import org.benf.cfr.reader.bytecode.analysis.parse.Expression;
 import org.benf.cfr.reader.bytecode.analysis.parse.StatementContainer;
+import org.benf.cfr.reader.bytecode.analysis.parse.expression.AbstractConstructorInvokation;
 import org.benf.cfr.reader.bytecode.analysis.parse.expression.AbstractFunctionInvokation;
 import org.benf.cfr.reader.bytecode.analysis.parse.expression.CastExpression;
 import org.benf.cfr.reader.bytecode.analysis.parse.expression.Literal;
@@ -52,6 +53,8 @@ public class BadNarrowingArgRewriter extends AbstractExpressionRewriter {
         if (expression instanceof AbstractFunctionInvokation) {
             AbstractFunctionInvokation functionInvokation = (AbstractFunctionInvokation)expression;
             functionInvokation.applyExpressionRewriterToArgs(internalBadNarrowingRewriter, ssaIdentifiers, statementContainer, flags);
+        } else if (expression instanceof AbstractConstructorInvokation) {
+            expression.applyExpressionRewriter(internalBadNarrowingRewriter, ssaIdentifiers, statementContainer, flags);
         }
         return super.rewriteExpression(expression, ssaIdentifiers, statementContainer, flags);
     }
