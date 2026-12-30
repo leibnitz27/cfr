@@ -118,6 +118,30 @@
                     <compilerArgument>-Xlint:none</compilerArgument>
                 </configuration>
             </plugin>
+            <!-- Source/target 1.6 do not prevent references to newer JDK APIs. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>animal-sniffer-maven-plugin</artifactId>
+                <version>1.23</version>
+                <executions>
+                    <execution>
+                        <id>check-java-6-api</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <signature>
+                        <groupId>org.codehaus.mojo.signature</groupId>
+                        <artifactId>java16</artifactId>
+                        <version>1.1</version>
+                    </signature>
+                    <!-- The regression tests intentionally require Java 8. -->
+                    <checkTestClasses>false</checkTestClasses>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
